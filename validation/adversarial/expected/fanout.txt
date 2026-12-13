@@ -1,0 +1,9 @@
+fanout 15 root_options 16 naive_pairs 240 sum_min 31 {'bits': 76, 'arrows': 90, 'probes': 44, 'successes': 30, 'pops': 45, 'pairs': 16}
+fanout 127 root_options 128 naive_pairs 16256 sum_min 255 {'bits': 636, 'arrows': 762, 'probes': 380, 'successes': 254, 'pops': 381, 'pairs': 128}
+fanout 1023 root_options 1024 naive_pairs 1047552 sum_min 2047 {'bits': 5116, 'arrows': 6138, 'probes': 3068, 'successes': 2046, 'pops': 3069, 'pairs': 1024}
+fanout 8191 root_options 8192 naive_pairs 67100672 sum_min 16383 {'bits': 40956, 'arrows': 49146, 'probes': 24572, 'successes': 16382, 'pops': 24573, 'pairs': 8192}
+fanout 32767 root_options 32768 naive_pairs 1073709056 sum_min 65535 {'bits': 163836, 'arrows': 196602, 'probes': 98300, 'successes': 65534, 'pops': 98301, 'pairs': 32768}
+dense 16 digits 48 digits_per_edge 3.0
+dense 256 digits 1488 digits_per_edge 5.8125
+dense 4096 digits 36048 digits_per_edge 8.80078125
+dense 65536 digits 773328 digits_per_edge 11.800048828125

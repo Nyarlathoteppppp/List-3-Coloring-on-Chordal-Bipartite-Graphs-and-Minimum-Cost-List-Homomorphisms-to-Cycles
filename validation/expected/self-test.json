@@ -1,0 +1,96 @@
+{
+  "mode": "self-test",
+  "seed": 20261213,
+  "cases": 13341,
+  "distinct_random_cases": 13200,
+  "outcomes": {
+    "YES": 5455,
+    "NO": 7886
+  },
+  "by_length": {
+    "3": {
+      "YES": 545,
+      "NO": 668
+    },
+    "4": {
+      "YES": 690,
+      "NO": 521
+    },
+    "5": {
+      "YES": 477,
+      "NO": 736
+    },
+    "6": {
+      "YES": 489,
+      "NO": 724
+    },
+    "7": {
+      "YES": 465,
+      "NO": 748
+    },
+    "8": {
+      "YES": 486,
+      "NO": 727
+    },
+    "9": {
+      "YES": 481,
+      "NO": 732
+    },
+    "10": {
+      "YES": 456,
+      "NO": 757
+    },
+    "2^127-1": {
+      "YES": 459,
+      "NO": 754
+    },
+    "2^256": {
+      "YES": 440,
+      "NO": 773
+    },
+    "2^1024+1": {
+      "YES": 467,
+      "NO": 746
+    }
+  },
+  "by_family": {
+    "fixture": {
+      "YES": 87,
+      "NO": 54
+    },
+    "path": {
+      "YES": 873,
+      "NO": 1327
+    },
+    "star": {
+      "YES": 886,
+      "NO": 1314
+    },
+    "branch": {
+      "YES": 878,
+      "NO": 1322
+    },
+    "dense": {
+      "YES": 822,
+      "NO": 1378
+    },
+    "shared": {
+      "YES": 852,
+      "NO": 1348
+    },
+    "split": {
+      "YES": 1057,
+      "NO": 1143
+    }
+  },
+  "coverage": {
+    "multiple_components_with_edges": 2360,
+    "isolates": 4149,
+    "empty_list": 352,
+    "unsorted_bag": 13230,
+    "unsorted_domain": 13193,
+    "witness_uses_wraparound": 3334,
+    "NO_despite_each_edge_feasible": 1225
+  },
+  "oracle_vs_cartesian_product": 70656
+}

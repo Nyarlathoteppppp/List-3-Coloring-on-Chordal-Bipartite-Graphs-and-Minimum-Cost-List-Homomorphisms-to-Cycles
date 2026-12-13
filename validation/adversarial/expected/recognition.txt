@@ -1,0 +1,2 @@
+X=5 Y=4 total=1048576 join_tree=868276 unsupported=180300 mismatches=0
+X=4 Y=5 total=1048576 join_tree=838636 unsupported=209940 mismatches=0

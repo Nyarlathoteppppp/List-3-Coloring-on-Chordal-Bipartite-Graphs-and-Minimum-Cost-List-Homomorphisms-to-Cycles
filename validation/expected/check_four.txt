@@ -1,0 +1,2 @@
+4+4 host orientations [('both', 57928), ('neither', 5784), ('x', 912), ('y', 912)]
+PASS feasible=30906 infeasible=28846 rejected=5784 total=65536

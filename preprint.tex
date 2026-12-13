@@ -1,0 +1,694 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx,tikz,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Linear-time list 3-coloring of tree-convex bipartite graphs}
+\fancyfoot[R]{\sffamily\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\topic}[1]{\paragraph{#1.}}
+\setlength{\parskip}{2.4pt}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\def\AuthorNames{Bowen Xu, Xiaoang Ge, Weiyi Han}
+\def\SignedAuthors{%
+\vspace{5pt}
+\begingroup
+\setlength{\parskip}{0pt}
+\centering
+{\large\bfseries Bowen Xu\textsuperscript{1,*}\qquad Xiaoang Ge\textsuperscript{2,*}\qquad Weiyi Han\textsuperscript{3,*}\par}
+\vspace{3pt}
+\footnotesize
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{}}
+\textsuperscript{1}The University of Melbourne, Master of IT (AI) & \texttt{bxu17994@student.unimelb.edu.au}\\
+\textsuperscript{2}Yantai Institute of Science and Technology & \texttt{yoggsaron010@outlook.com}\\
+\textsuperscript{3}Tianjin University of Commerce & \texttt{wyhan1108@outlook.com}
+\end{tabular}\par
+\vspace{2pt}
+{\itshape\textsuperscript{*}All three authors contributed equally to this work and share first authorship.\par}
+\endgroup}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\paperabstract}{We solve List 3-Coloring and 3-Precoloring Extension on tree-convex bipartite graphs in deterministic $O(n+m)$ time, including recognition. This answers the question of Huang, Johnson, and Paulusma for chordal bipartite graphs and settles the tree-convex case of List 3-Coloring left open by Baklan \c Sen, Erlebach, and Ya\c sar. For three colors the bound is optimal in the unordered edge-array model. Our algorithm also finds list homomorphisms to any fixed cycle $C_k$ in linear time. Each image of a host vertex restricts its graph neighbors to a pair of colors. Two distinct pairs share at most one color, so the set of common neighbors can use two colors only when the pairs match. After merging duplicate pairs, we pass each system of Boolean implications to at most one parent state in the host tree without copying it. Allowing triples in place of pairs makes the underlying selection problem NP-complete. On tree-convex bipartite graphs we give a linear-size extended formulation of the list three-coloring polytope. For any fixed cycle and polynomially bounded integer costs, we optimize on this class in deterministic almost-linear time by minimum-cost transshipment. On general graphs, minimum-cost list homomorphism to $C_k$ is fixed-parameter tractable even for binary $k$. The parameter is the codimension of the span of signed vectors of even closed walks shorter than $\operatorname{lcm}(2,k)$ in the rational cycle space.}
+\hypersetup{pdftitle={Linear-Time List 3-Coloring of Tree-Convex Bipartite Graphs},pdfauthor={\AuthorNames}}
+\begin{document}
+\pagenumbering{roman}\thispagestyle{empty}
+\vspace*{.085\textheight}
+{\centering\sffamily\bfseries\LARGE\noindent Linear-Time List 3-Coloring\\[3pt]
+of Tree-Convex Bipartite Graphs\par}
+\vspace{6pt}\SignedAuthors
+\vspace{10pt}
+\noindent{\sffamily\bfseries Abstract.} \paperabstract
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+Huang, Johnson, and Paulusma~\cite[final question of Section~6 in the preprint]{hjp} asked for the complexity of List 3-Coloring and 3-Precoloring Extension on chordal bipartite graphs. We solve both problems on tree-convex bipartite graphs in deterministic linear time. List 3-Coloring assigns listed colors from $\{0,1,2\}$ so adjacent vertices differ, while 3-Precoloring Extension restricts lists to singletons and $\{0,1,2\}$.
+
+A graph is \emph{tree-convex bipartite} if it admits a bipartition $(X,Y)$ and a host tree on $X$ in which every nonempty neighborhood $N(y)$, $y\in Y$, induces a subtree. This class strictly contains the chordal bipartite graphs~\cite{bonomo}, which forbid induced cycles longer than four. Joining a new vertex $x\in X$ to all three $Y$-vertices of a six-cycle gives a star host tree centered at $x$ while keeping the six-cycle induced.
+
+More generally, we solve list homomorphism to every fixed cycle $C_k$ in linear time. Each vertex receives a listed residue modulo $k$ so adjacent images differ by $\pm1$, giving list three-coloring at $k=3$.
+
+\begin{theorem}\label{thm:main}
+Fix $k\ge3$. Given a graph and lists in $\Z_k$, a deterministic algorithm recognizes tree-convex bipartite graphs and reports nonmembership on inputs outside the class. On members it finds a list homomorphism to $C_k$ or reports infeasibility. The entire algorithm takes $O(n+m)$ time and space.
+\end{theorem}
+
+This bound is optimal for 3-Precoloring Extension on chordal bipartite graphs in the unordered edge-array model (Proposition~\ref{prop:lower}). Rz\k{a}\.zewski's quasipolynomial algorithm for quasitame classes~\cite[Theorem~1.3]{rz} partially answered the chordal bipartite question. Baklan \c Sen et al.~\cite[Section~2]{sen} left the tree-convex case open (Table~\ref{tab:prior}).\footnote{Figure~2 of~\cite{sen} updates the preprint~\cite{senv}, which marked the tree-convex and $(\infty,3)$-tree-convex cases NP-complete. Its cited source~\cite{wads} asks about star-convex and comb-convex graphs. The hardness result in~\cite[Theorem~4 and Corollary~3]{bonomo} starts at four colors.}
+
+\begin{table}[htbp]
+\centering\small
+\caption{List 3-Coloring on bipartite graph classes.}\label{tab:prior}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}XXl@{}}
+\toprule Graph class & Prior result & Theorem~\ref{thm:main}\\
+\midrule
+Convex & Polynomial~\cite{diaz} & Linear\\
+Caterpillar-convex & Polynomial~\cite{sen} & Linear\\
+Chordal bipartite & Quasipolynomial~\cite{rz} & Linear\\
+Tree-convex & Open in~\cite{sen} & Linear\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\topic{Why linear time is possible}
+Adjacent host vertices can share the entire opposite shore. Mapping one to $c$ restricts its neighbors to $\{c-1,c+1\}$. On a nonempty overlap, a distinct pair at the other vertex forces a unique common color or conflicts, as Baklan \c Sen et al.~\cite{sen} observed for three colors.
+
+Only matching pairs allow nonconstant assignments on the overlap. Here $r$ independent equalities allow $2^r$ assignments (Section~\ref{sec:prior}). We encode the feasible assignments by implications. Merging duplicate pairs within each bag sends each system to at most one parent state, where we extend it in place and timestamp forced bits for recovery (Sections~\ref{sec:tree}--\ref{sec:gate}).
+
+\topic{From feasibility to costs}
+Costs can distinguish two witnesses on the same separator. The host tree gives a basis of four-cycles that lifts three-colorings to integer heights, yielding polynomial time via known homomorphism algorithms (Appendix~\ref{sec:lifts}). We optimize by transshipment for fixed cycles on tree-convex inputs (Sections~\ref{sec:zero}--\ref{sec:fast}), while integer period variables give fixed-parameter tractability on arbitrary graphs (Appendix~\ref{sec:periods}).
+
+\section{Preliminaries}\label{sec:pre}
+All graphs are finite and simple. Write $n=|V|$, $m=|E|$ and $\kappa$ for the component count. Each list $L(v)\subseteq\Z_k$ is explicit. In the cost problem the image $i$ of $v$ incurs cost $d_v(i)$ and we minimize the sum over all vertices. Orient each edge arbitrarily. The signed vector of a walk counts forward minus reverse traversals on each edge. Closed walks span the rational cycle space of dimension $\xi=m-n+\kappa$. Their integer span is the cycle lattice.
+
+For fixed targets we use a word RAM with indexed adjacency lists, built in linear time from an edge array. Near-linear $\widetilde O(n+m)$ hides only polylogarithmic factors. Almost-linear $(n+m)^{1+o(1)}$ allows a subpolynomial factor. For binary $k$ and rational costs, $N$ denotes total input length in bits. Table~\ref{tab:notation} groups the notation by construction.
+
+\begin{table}[htbp]\centering\small
+\caption{Notation for the tree and the cost model.}\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Symbols & Meaning\\\midrule
+$B_x,S_z,Q$ & Neighborhood bag, child separator, maximum number of options\\
+$P,U,a_y$ & Lower and upper gate bits and the interface bit for $y$\\
+$p_v,t_v,R_v$ & Parity, reduced height and its allowed residues\\
+$\mu,\rho,\mathcal W_k,\beta_k$ & Even period, half-period, short-walk span and its codimension\\
+$A,M,z$ & Short-walk matrix, integer kernel basis and free integer coordinates\\
+$\sigma_i,F,\Phi$ & Node supply, total positive supply and arc flow\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\section{Choosing a pair for each neighborhood}\label{sec:tree}
+In a connected bipartite graph with at least one edge, use one shore $X$ to index the bags $B_x=N(x)$. A \emph{join tree} on these bags is a host tree for $X$. For each $y\in Y$, the bags containing $y$ must form a subtree. Linear-time hypergraph acyclicity testing~\cite{ty,zb} constructs the tree or detects failure (Appendix~\ref{sec:recognition}).
+
+Test bipartiteness first. In any host tree the $X$-vertices of each nontrivial component induce a subtree. Along a path in the component, consecutive vertices of $Y$ have overlapping neighborhoods, so their subtrees form a connected union. Thus failure on both shores of one component certifies nonmembership. Conversely, orient each component with its host vertices in $X$ and join the host trees arbitrarily. Solve components separately, rejecting empty lists and coloring isolated vertices directly.
+
+\topic{Boundary assignments}
+Root the tree. For a child $z$ of $x$, the \emph{separator} $S_z=B_x\cap B_z$ contains exactly the vertices of $Y$ occurring on both sides of the tree edge $xz$. This follows from the subtree property. Connectivity gives $S_z\ne\varnothing$. Put $S_{\rm root}=\varnothing$.
+
+\topic{A choice of sets}
+Each $y\in Y$ receives a color from its list. Each $x\in X$ chooses one option $A$ from a family $\mathcal P_x$ of sets of colors. All colors used on $B_x$ must belong to $A$. We first allow sets of size at most two. Discard empty sets at nonempty bags and pad singletons with a symbol on no list. We call the resulting options \emph{pairs}. An empty bag needs only a nonempty family.
+
+\begin{theorem}\label{thm:pairs}
+Let $D$ count the words encoding lists and options, including empty records, and put $Q=\max_x|\mathcal P_x|$. Suppose the bags admit a join tree and colors have indices in a range of size $O(D)$. A deterministic algorithm finds a solution for pairs or detects infeasibility in $O(n+m+D+Qm)$ time and space.
+\end{theorem}
+
+For Theorem~\ref{thm:main}, each $c\in L(x)$ gives the pair $\{c-1,c+1\}$ modulo $k$. Merge duplicate pairs, retaining one original image per pair. In particular, opposite images of $C_4$ give the same pair. Since $Q\le k$ and the target is fixed, Theorem~\ref{thm:pairs} gives the linear bound.
+
+\begin{corollary}\label{cor:subdivide}
+Let $H$ be obtained by subdividing every edge of a fixed simple graph once. On an input with a host tree on $X$, one can find a list homomorphism to $H$ mapping $X$ to subdivision vertices and $Y$ to original vertices, or report infeasibility, in linear time.
+\end{corollary}
+\begin{proof}
+Restrict the lists to the required sides. Each allowed image on $X$ gives the pair of endpoints of its original edge. Apply Theorem~\ref{thm:pairs}.
+\end{proof}
+
+Order colors globally and encode the smaller and larger elements of each pair by zero and one. Let $R_{x,A}$ consist of the assignments on $B_x$ that extend to the subtree at $x$ with option $A$ at $x$. Put $R_{x,A}=\varnothing$ for a missing option. A \emph{witness} for $e$ at a child $z$ is any pair $A'$ for which some assignment in $R_{z,A'}$ gives every vertex of $S_z$ color $e$.
+
+\begin{lemma}[Separator recurrence]\label{lem:rec}
+For a parent option $A$, the assignments on $S_z$ compatible with the subtree at $z$ are exactly
+\[
+  \operatorname{proj}_{S_z} R_{z,A}\ \cup\
+  \{(e)_{y\in S_z}: e\in A\text{ has a witness at }z\}.
+\]
+\end{lemma}
+\begin{proof}
+If the child chooses $A$, it contributes the projection. A disjoint pair is impossible since $S_z$ is nonempty. A pair meeting $A$ in one color forces that color throughout $S_z$. Each recorded witness realizes its constant assignment. Since $S_z$ is the entire overlap, these extensions can be chosen independently for all children once $B_x$ is assigned.
+\end{proof}
+
+\section{Passing implications up the tree}\label{sec:gate}
+In Figure~\ref{fig:gate}, the parent chooses $\{0,1\}$. A child choosing $\{1,2\}$ can contribute only $(1,1)$ on the two shared vertices. A child choosing $\{0,1\}$ can impose a relation between them. We show how to combine the relation with the extra tuple in time linear in the overlap.
+A system consists of bits, implications $a\le b$ and prescribed values. Propagate ones forward and zeros backward. Opposite prescriptions at one bit give a conflict. After propagation without conflict, either common value on all unset bits completes a solution. Indeed, a fixed one has no unset successor and a fixed zero has no unset predecessor. Constraints incident to fixed bits can now be dropped, with their values recorded. In particular a boundary can be made constant $i$ exactly when no boundary bit is fixed to $1-i$.
+
+\begin{lemma}\label{lem:gate}
+Suppose a nonempty relation is the projection of such a system onto a nonempty boundary $S$. One can add any subset of the two constant tuples to the relation using two auxiliary bits beyond the boundary and at most $4|S|$ new implications. The unset part of the system is reused.
+\end{lemma}
+\begin{proof}
+For each $y\in S$ use a fresh interface bit $a_y$. Add two bits $P,U$ and impose $P\le a_y\le U$. If the old boundary bit was fixed to zero identify $a_y$ with $P$, and if fixed to one identify it with $U$. Otherwise identify $a_y$ with its old unset bit. An identification uses two opposite implications. Impose $U=1$ unless adding the all-zero tuple, and $P=0$ unless adding the all-one tuple.
+
+Since $S$ is nonempty, $P\le U$. The three possibilities are
+\[
+\begin{array}{ccl}
+ P&U&\text{relation on the new interface}\\ \hline
+ 0&1&\text{original projection}\\
+ 0&0&\text{all zeros}\\
+ 1&1&\text{all ones}.
+\end{array}
+\]
+When $P=0,U=1$, the recorded boundary values are restored. In the other cases all old unset bits may take the common value, since their remaining constraints are implications alone. The prescriptions on $P,U$ exclude exactly the unwanted extra cases.
+\end{proof}
+
+\topic{An empty child relation}
+If $R_{z,A}$ is empty, use only the permitted constant tuples. If neither is permitted, the parent state fails. Otherwise equate the interface bits to a single fresh bit and prescribe it if only one tuple is permitted.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+ box/.style={draw,rounded corners=2pt,inner sep=3pt,align=center},
+ arr/.style={->,>=stealth,semithick}]
+\node[box] (x) at (0,1.35) {$B_x=\{i,j,h\}$};
+\node[box] (z) at (0,-.32) {$B_z=\{i,j,l\}$};
+\draw (x)--(z) node[midway,fill=white] {$S_z=\{i,j\}$};
+\node[box] (par) at (3.72,1.35) {parent $\{0,1\}$};
+\node[box] (same) at (2.55,-.32) {$\{0,1\}$};
+\node[box] (diff) at (4.99,-.32) {$\{1,2\}$};
+\draw[arr] (same)--node[midway,left,inner sep=1pt]{reuse} (par);
+\draw[arr] (diff)--node[midway,right,inner sep=1pt]{$(1,1)$} (par);
+\node[draw,circle] (pl) at (7,.5) {$P$};
+\node[draw,circle] (pu) at (9.5,.5) {$U$};
+\node[draw,circle] (ai) at (8.25,1.31) {$a_i$};
+\node[draw,circle] (aj) at (8.25,-.31) {$a_j$};
+\draw[arr] (pl)--(ai);\draw[arr] (pl)--(aj);
+\draw[arr] (ai)--(pu);\draw[arr] (aj)--(pu);
+\end{tikzpicture}
+\caption{Two adjacent bags, the child options and the gate. The matching pair passes its projection. The other pair can contribute only $(1,1)$, if witnessed. The arrows on the right denote implications.}\label{fig:gate}
+\end{figure}
+
+\begin{lemma}[Construction and work]\label{lem:work}
+The algorithm computes feasibility and the constant tests for all states in $O(n+m+D+Qm)$ time and space.
+\end{lemma}
+\begin{proof}
+Process bags in postorder. For state $(x,A)$ give each $y\in B_x$ a fresh bit. Reject the state if $L(y)\cap A$ is empty for any $y$. Queue the prescribed bit values for singleton intersections. For each child $z$, use the parent bits on $S_z$ as the interface in Lemma~\ref{lem:gate}, adding the constant tuples with witnesses at $z$. Use the empty-relation construction if the matching state is absent or infeasible. Keep the new bits unset until all child interfaces are attached, then propagate.
+
+At a leaf, the lists alone define $R_{x,A}$. At an internal bag, Lemma~\ref{lem:rec} gives exactly the constraints contributed by each child. Intersecting them on the parent bits therefore gives $R_{x,A}$. Save the feasibility bit and the two constant tests on $S_x$ before processing the parent. The component is feasible exactly when a root state survives.
+
+Each child system has a unique possible recipient. After equal options are merged, only the parent state for $A$ can extend the child system for $A$. All other states read the saved tests. We extend the system in place and discard its live part on failure. Each bit is forced at most once. At that time scan its outgoing arcs for a one or its incoming arcs for a zero. Old arcs incident to a fixed bit already hold for either value at an unset endpoint, and the interface adds arcs only to unset bits. Thus each arc is scanned at most twice.
+
+Bucket the pairs by their endpoints and keep one representative per bag and pair. Mark each list in a color array while checking incident options. For each child, index its feasible states by pair and its witnesses by color. Stamp entries with the child index so each parent option needs only three lookups. The sums $\sum_x |B_x|=m$ and $\sum_{z\ne{\rm root}}|S_z|\le m$ bound the numbers of bag bits, auxiliary bits and implications by $Qm$, $2Q(|X|-1)$ and $4Qm$ per nontrivial component. All lookups and separator scans thus fit the bound. Appendix~\ref{sec:sparse} gives the indexing details.
+\end{proof}
+
+\begin{lemma}[Recovery]\label{lem:recovery}
+From a feasible root state one can recover a solution in one downward pass within the same time bound.
+\end{lemma}
+\begin{proof}
+A parent state can force bits in an inherited child system before it fails. We timestamp each bit when first forced, using the postorder index of the current bag. States of one bag have disjoint live systems and can share a timestamp.
+
+\emph{Cutoff invariant.} At the completion time $\tau$ of a feasible state, keep the values forced by $\tau$ and give all other bits a common default $d\in\{0,1\}$. Either default satisfies the state. Propagation left only implications among free bits, and later assignments preserve all values recorded by $\tau$.
+
+Start with a feasible root state, its completion time and $d=0$. For each child $z$, rebuild its indices from the saved tests in $O(Q)$ time and inspect $S_z$.
+
+\emph{Constant separator.} For common color $e$, select a witness at $z$. Reset the cutoff to the completion time of $z$ and set $d$ to the bit encoding $e$ in the witness pair, even if the pair stays the same. The witness test ensures that no separator bit was then forced away from $e$.
+
+\emph{Nonconstant separator.} Keep the pair, cutoff and default. Both interface values occur, forcing $P=0,U=1$ in Lemma~\ref{lem:gate}. Thus the interface recovers the old fixed values. Every then-free boundary bit remains equal to its interface bit in the inherited system.
+
+The child therefore agrees with the parent on $S_z$. Induction completes the reconstruction in one visit per bag and separator.
+\end{proof}
+
+This proves Theorems~\ref{thm:pairs} and~\ref{thm:main}. Distinct triples can share two colors. The next result uses the hardness of List 4-Coloring, whose target is $K_4$.
+
+\begin{proposition}\label{prop:triples}
+Deciding feasibility is NP-complete even when each bag has two triples to choose from, the palette has four colors and the join tree is a caterpillar.
+\end{proposition}
+\begin{proof}
+In the hardness construction of Huang et al.~\cite[Section 2, Theorem 3 of the preprint]{hjp}, one shore has two allowed colors per vertex. Replace each such color by its complement in the four-color palette. Choosing a triple enforces exactly the corresponding disequalities. Appendix~\ref{sec:sparse} verifies the caterpillar representation. A solution is checkable in polynomial time.
+\end{proof}
+
+\subsection{A matching input lower bound}
+\begin{proposition}\label{prop:lower}
+With an unordered edge array, one list record per vertex and no auxiliary index, deciding 3-Precoloring Extension requires $\Omega(n+m)$ record probes in the deterministic worst case, even on chordal bipartite graphs.
+\end{proposition}
+\begin{proof}
+Start with $K_{a,b}$, $a,b\ge1$. Force the left vertices red and the right vertices blue by attaching to each two leaves precolored with the other two colors. Add an isolated precolored red vertex $z$ on the right. This instance is feasible.
+
+Two single-record changes switch the answer. Replacing any core edge $uv$ ($u$ on the left) by $uz$ joins two forced red vertices. Every core cycle of length at least six originally had at least three chords, so the graph remains chordal bipartite. Alternatively, change the nongreen leaf at any core vertex to its forced color. This forces the vertex to match its core neighbors. Both changes preserve independence of the precolored set.
+
+An unread changed record leaves a deterministic execution unchanged. Hence the algorithm must inspect at least $ab+a+b$ records, with $n=3(a+b)+1$ and $m=ab+2(a+b)$.
+\end{proof}
+
+\section{From trees to zero winding}\label{sec:zero}
+Two witnesses for the same separator can have different costs, so keeping one feasible witness can miss the optimum. Suppose all shared neighbors of a leaf $z$ have color zero. Give $z$ and its only private neighbor $y$ the list $\{1,2\}$. Either choice at $z$ fixes the opposite color at $y$, so costs at $y$ can flip the optimum.
+
+We reuse the host tree. Its edges give a basis of four-cycles, which lifts three-colorings to integer heights so we can minimize the total cost across all vertices.
+
+\begin{lemma}\label{lem:squares}
+In linear time one can construct signed four-cycles forming a $\Z$-basis of the integer cycle lattice of any tree-convex bipartite graph.
+\end{lemma}
+\begin{proof}
+In a closed walk starting in $X$, consider a segment $x,y,x'$. All vertices on the tree path from $x$ to $x'$ are neighbors of $y$. Replace the segment by the sum of $u,y,v$ over successive directed edges $uv$ of this path. The signed vector is unchanged since the intermediate traversals cancel. The resulting tree edges form a closed walk on the tree. Across each tree edge pair its occurrences in the two directions. Each pair contributes $u,y,v,y',u$, either a four-cycle or the zero vector. For an explicit basis, fix one $r\in S_z$ for each tree edge from $x$ to $z$. Keep the squares $x,y,z,r,x$ for $y\in S_z\setminus\{r\}$. A paired traversal through $y,y'$ is the difference of the corresponding vectors, taking the vector for $r$ to be zero. In a nontrivial connected component, each $y$ belongs to $\deg(y)-1$ separators by the subtree property. Thus we obtained $\sum_{z\ne{\rm root}}(|S_z|-1)=m-|Y|-|X|+1$ vectors, the cycle rank. They generate the integer cycle lattice since the decomposition uses integer coefficients and applies to every fundamental cycle. Hence they form a basis. We enumerate them from the stored separators in linear time.
+\end{proof}
+
+Fix a bipartition $p_v\in\{0,1\}$. A three-color \emph{height} is an integer $h_v$ at each vertex with $h_v\equiv p_v\bmod 2$, $h_v\bmod 3\in L(v)$ and $|h_u-h_v|=1$ on every edge.
+\begin{lemma}\label{lem:height}
+If the signed vectors of the four-cycles span the rational cycle space, every proper list three-coloring has a height representative.
+\end{lemma}
+\begin{proof}
+For a coloring $f$, each traversal $uv$ determines a unique increment $\delta(uv)\in\{-1,1\}$ congruent to $f(v)-f(u)$ modulo three. Reversing the traversal negates the increment. Its sum around a four-cycle is even, divisible by three and at most four in absolute value, hence zero. This is the elementary winding invariant for three-colorings~\cite{ks}. By linearity the sum vanishes on all closed walks. In each component choose a root height of parity $p$ and residue $f$ at the root. Integrating the increments along any path from the root gives a well-defined height with the required parities and residues.
+\end{proof}
+
+For chordal bipartite graphs one can also argue by induction. A chord splits a cycle of length $2j\ge6$ into two even cycles of lengths between $4$ and $2j-2$. Orient them to traverse the chord in opposite directions. Their signed vectors sum to the original vector, so induction down to length four proves the spanning property. Conversely, any height gives a valid coloring modulo three, regardless of the spanning property.
+
+\section{The list three-coloring polytope}\label{sec:flow}
+For each listed color we record the next height of that color at or above the chosen height. The chosen color is where the resulting chain of quotients drops by one, counting the wraparound step.
+
+\begin{theorem}\label{thm:network}
+Let $G$ be bipartite with its rational cycle space spanned by four-cycles. For nonempty lists $L(v)\subseteq\Z_3$, the convex hull of the list three-coloring incidence vectors is the affine image of a system of at most $3n$ variables and $3n+6m$ difference inequalities. For arbitrary rational costs on the listed colors, a strongly polynomial algorithm detects infeasibility or finds an optimal coloring by minimum-cost transshipment.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:height} write $h_v=p_v+2t_v$ and put $R_v=\{r\in\{0,1,2\}:(p_v+2r)\bmod3\in L(v)\}$. For both orientations $e=uv$ require
+\[
+ t_v-t_u\le c_e=(1-p_v+p_u)/2,\qquad t_v\bmod 3\in R_v.
+\]
+The two bounds and opposite parities give $|h_v-h_u|=1$. Write $R_v=\{r_1<\cdots<r_s\}$ and abbreviate $x_i=x_{v,r_i}$. Introduce one real variable per residue and impose
+\begin{equation}\label{eq:chain}
+ x_1\ge x_2\ge\cdots\ge x_s\ge x_1-1.
+\end{equation}
+For $r\in R_u$ define the predecessor $\pi_v(r+c_e)=3q+r'$ as the largest integer at most $r+c_e$ whose residue $r'$ belongs to $R_v$. Impose
+\begin{equation}\label{eq:arc}
+ x_{v,r'}-x_{u,r}\le q.
+\end{equation}
+Each vertex contributes at most three chain inequalities and each edge at most six arc inequalities.
+
+\emph{Encoding and recovery.} For integral $t$ choose $x_{v,r}=\lceil(t_v-r)/3\rceil$. This satisfies~\eqref{eq:chain} since the residues span less than one period. Now $t_v\le r+c_e+3x_{u,r}$. As $t_v$ has an allowed residue, the right side may be rounded down to $\pi_v(r+c_e)+3x_{u,r}$, since translating by three preserves the allowed set. Taking ceilings gives~\eqref{eq:arc}. Conversely, for integral $x$ set
+\begin{equation}\label{eq:min}
+ t_v=\min_{r\in R_v}(r+3x_{v,r}).
+\end{equation}
+Using a minimizer $r$ at $u$ in~\eqref{eq:arc} gives $t_v\le r'+3x_{v,r'}\le r'+3q+3x_{u,r}\le t_u+c_e$. The forward construction recovers its original $t_v$, since that height has an allowed residue.
+
+\emph{Color coordinates.} Define
+\begin{equation}\label{eq:y}
+ \lambda_{v,1}=1+x_s-x_1,\qquad \lambda_{v,i}=x_{i-1}-x_i\quad(2\le i\le s).
+\end{equation}
+These coordinates are nonnegative and sum to one. An integral chain is constant or drops by one. The minimum in~\eqref{eq:min} occurs at the first entry in the constant case and just after the drop otherwise, since $r_s-r_1<3$. Thus $\lambda_{v,i}=1$ precisely for the chosen image $(p_v+2r_i)\bmod3$.
+
+For real $x$ use the same $\theta\in[0,1)$ at every coordinate and replace $x_{v,r}$ by $\lfloor x_{v,r}+\theta\rfloor$. All right sides in~\eqref{eq:chain}--\eqref{eq:arc} are integers, so all bounds survive. A uniform $\theta$ preserves each coordinate in expectation. The finitely many breakpoints give a convex combination of coloring vectors with mean $\lambda$. Since the system is convex and contains a lift of every coloring, its affine image is exactly the desired hull.
+
+\emph{Transshipment.} Write each inequality as $x_j-x_i\le\ell_{ij}$ on an arc $ij$ of a network $\mathcal N$. A negative cycle detects infeasibility. Otherwise write $d_{v,i}$ for the costs in residue order, with $d_{v,s+1}=d_{v,1}$. Expanding $\sum_{v,i}d_{v,i}\lambda_{v,i}$ gives $C_0+\sigma^\top x$, where $C_0=\sum_v d_{v,1}$ and $\sigma_{v,i}=d_{v,i+1}-d_{v,i}$. Linear programming duality gives the optimum
+\[
+ C_0-\min\left\{\sum_{ij}\ell_{ij}\Phi_{ij}\ \middle|\
+ \Phi\ge0,\quad\operatorname{out}_\Phi(i)-\operatorname{in}_\Phi(i)=\sigma_i\text{ for every node }i\right\}.
+\]
+Each chain is a directed cycle of total supply zero, so a feasible flow exists. In each component clear the supplies by the product of input cost denominators, whose bit length is at most the sum of their bit lengths. A feasible potential reweights each arc to $\ell_{ij}+x_i-x_j\ge0$, shifting all feasible flow costs equally. The chains and links in both directions between adjacent groups give strong connectivity. Apply Orlin's strongly polynomial algorithm~\cite{orlin} and undo both transformations.
+
+Keep all forward arcs and add the reverse of each positive-flow arc at negated length. Optimality excludes negative cycles. Distances from a new source with zero-length arcs to every node give integral potentials. Reverse inequalities make every used arc tight, so $C_0+\sigma^\top x$ is optimal. Recover the coloring by~\eqref{eq:min}.
+\end{proof}
+
+\topic{Feasibility alone}
+For integral $x$, the arc inequalities~\eqref{eq:arc} alone suffice to recover a coloring by~\eqref{eq:min}. The chains identify which color to charge. Reflecting heights and lists gives a shortest-path test with at most $3n+1$ nodes and $6m+3n$ arcs (Appendix~\ref{sec:lifts}).
+
+\section{Beyond three colors}\label{sec:general}
+On a target cycle $C_k$, every oriented traversal has a unique increment in $\{-1,1\}$ modulo $k$. Around a closed walk the sum is divisible by $k$. On an even walk it is divisible by $\mu=\operatorname{lcm}(2,k)$ and vanishes if the walk is shorter than $\mu$. Both conditions matter. In the identity map on $C_5$, one circuit is short but odd and gives sum five. Two circuits are even but have length exactly $\mu=10$ and give sum ten.
+
+Let $\mathcal W_k(G)$ be the rational span of the signed vectors of even closed walks of length less than $\mu$. Put $\beta_k(G)=\xi-\dim_{\Q}\mathcal W_k(G)$. For $k=3$ the span is generated by four-cycles, since backtracks cancel. On tree-convex graphs Lemma~\ref{lem:squares} gives $\beta_k=0$ for all $k\ne4$. We handle $C_4=K_{2,2}$ by trying both parity assignments per component.
+
+\begin{theorem}\label{thm:cost}
+Let $\beta=\beta_k(G)$ and let $N$ be the input bit length, including binary $k$. Minimum-cost list homomorphism to $C_k$ takes $2^{O(\beta\log(\beta+2))}N^{O(1)}$ time. Each component needs at most two mixed-integer optimization models, one per admissible parity choice. Each uses at most $\beta_k(G)$ integer variables and at most one continuous variable per listed image.
+\end{theorem}
+
+\topic{Why the dimension drops}
+We integrate the edge increments along a spanning tree of each component. Each chord has a discrepancy divisible by $k$. We record the quotient as one integer variable. Short even closed walks give linear equations in these chord integers. Because projecting circulations onto chords is injective, these equations remove $\dim\mathcal W_k$ dimensions and leave at most $\beta_k$ integer coordinates after fixing parity. For fixed coordinates the construction of Theorem~\ref{thm:network} applies with period $\rho=\mu/2$ in place of three and adjusted right-hand sides in~\eqref{eq:arc}. A common rounding shift yields a homomorphism of no higher cost. Appendix~\ref{sec:periods} gives the full proof and bit bounds.
+
+Davies~\cite[Theorem 15]{davies} decides ordinary homomorphism to circular cliques, including odd cycles, in $2^{O(\xi)}N^{O(1)}$ time for the full cycle rank $\xi=m-n+\kappa$. The next example has unbounded $\xi$ but only one independent winding direction, which every homomorphism must use.
+
+\topic{An odd cylinder}
+For odd $k$, form $C_k\square P_s$ from $s$ horizontal $k$-cycles by joining corresponding vertices of consecutive rows. Then $\xi=k(s-1)+1$ but $\beta=1$. The $k(s-1)$ square boundaries are independent by inspecting horizontal edges row by row. Assign horizontal steps sign $\pm1$ according to direction and vertical steps weight zero. On an even closed walk shorter than $2k$, vertical steps cancel in pairs, so the horizontal sum is an even multiple of $k$ of magnitude below $2k$. Thus it vanishes, yet an oriented row gives sum $k$. The map $(i,j)\mapsto i+j\bmod k$ is a homomorphism. Under any homomorphism to $C_k$ each row winds once in either direction, since $k$ unit steps have odd sum divisible by $k$.
+
+\section{Fast optimization for fixed cycles}\label{sec:fast}
+\begin{corollary}\label{cor:holes}
+Let $G$ be bipartite and assume $k=4$ or $\beta_k(G)=0$. Minimum-cost list homomorphism to $C_k$ is polynomial-time solvable. For fixed $k$, feasibility and recovery take deterministic $\widetilde O(n+m)$ time under this promise.
+\end{corollary}
+\begin{proof}
+For $k\ne4$, all increment sums on cycles vanish by the span condition. Use heights as in Lemma~\ref{lem:height}, with the two parity branches for even $k$. The cost bound follows from Theorem~\ref{thm:cost}. For feasibility apply the state algorithm of Appendix~\ref{sec:lifts} modulo $\mu$. Each compatible image gives one state and arc weights are bounded by $\mu$. For $C_4$ parity alone suffices. The hypothesis also holds if every induced cycle is shorter than $\mu$, by the same chord cancellation as in Section~\ref{sec:zero}.
+\end{proof}
+\begin{corollary}\label{cor:fast}
+Fix $k\ge3$. Under the assumptions of Corollary~\ref{cor:holes}, minimum-cost list homomorphism to $C_k$ with integer costs of magnitude $(n+m)^{O(1)}$ admits a deterministic $(n+m)^{1+o(1)}$-time algorithm. In particular this holds on tree-convex bipartite graphs.
+\end{corollary}
+\begin{proof}
+For $k=4$ try both parity assignments per component, choosing the cheapest permitted image of each parity. Otherwise periods vanish. Set $w^0=0$ and omit $z$ in~\eqref{eq:general-arc}. Over all components and parity branches the networks have size $O(n+m)$ for fixed $k$. Since $c_e\in\{0,1\}$ and $0\le r<\rho$, all predecessor quotients and arc lengths lie in $\{-1,0,1\}$. For shortest paths only, add a source with zero-length arcs to all nodes, omit nonnegative loops and retain the lightest arc per ordered pair. A negative loop certifies infeasibility of that branch. Group parallel arcs by bucket sorting. Discard branches with empty residue sets or negative cycles~\cite{duong}. Reject if any component loses all branches.
+
+In each surviving network take the dual of Theorem~\ref{thm:network} with successive cost differences $\sigma_i$. Set $F=\sum_i\max\{\sigma_i,0\}$. Any feasible flow decomposes into paths carrying $F$ units in total and circulations of nonnegative cost. Removing the circulations leaves at most $F$ units per arc, so capacity $F+1$ preserves the optimum.
+
+Take the disjoint union so demands, capacities and costs are polynomially bounded in the total size. To obtain a simple underlying graph, replace each arc by a private path of three arcs, a triangle for a loop. Keep the capacity on each arc, put the cost on the first and zero on the other two, and assign zero demand to the new vertices. Conservation forces the same flow along the three arcs. This preserves costs and leaves at least one chain arc per state, hence at least $n$ arcs. Compute an exact flow in deterministic $(n+m)^{1+o(1)}$ time~\cite[Theorem I.1]{vdb}.
+
+Suppress the subdivisions. Each branch flow is optimal without capacities. As in Theorem~\ref{thm:network}, retain \emph{all} forward arcs, even saturated ones, and reverse positive-flow arcs. Recover potentials by shortest paths in $\widetilde O(n+m)$ time~\cite{duong} and images by~\eqref{eq:general-min}. Select the cheapest feasible branch per component.
+\end{proof}
+
+\section{Comparison with earlier representations}\label{sec:prior}
+
+\topic{Why a table of products can be large}
+Habbas, Amroun and Singer~\cite[Definitions 3.1--3.2 and Theorem 4.6]{has} use Cartesian products of domains to compress constraint tables. Consider adjacent bags sharing $2r$ variables $a_i,b_i$ with lists $\{0,1\}$. Fix both bag vertices to color two. For each $i$ attach a leaf bag $\{a_i,b_i\}$ to the child, with the leaf vertex allowed colors zero and one. This enforces exactly $a_i=b_i$. The separator admits $2^r$ assignments. A nonempty Cartesian product on these variables contained in this relation fixes every coordinate, since varying just one coordinate breaks an equality. Thus an exact union requires $2^r$ products, whereas $2r$ implications suffice.
+
+\topic{Closure and size}
+Pins and implications define exactly the Boolean relations closed under coordinatewise meet and join~\cite[Lemma~23]{ggy}. Projecting and adding a constant tuple preserve closure. Lemma~\ref{lem:gate} implements these operations with two auxiliary bits and one transfer of the live graph. Fixing the bag option matters. With all three pairs from $\{0,1,2\}$ available, the tuple $(0,1,2)$ passes every two-coordinate projection but violates the bag constraint.
+
+\topic{Periods and costs}
+Integer heights arise in recoloring~\cite{cvj,epp} and on squarely generated graphs~\cite{klein,zhang}. Fujii et al.~\cite[Proposition 2.4]{fujii} use integer differences from a given map to a cycle. The obstruction of Enami and Matsushita~\cite[Theorem A]{em}, an odd walk representing torsion in integral homology, rules out the triangle example in Appendix~\ref{sec:periods}. We solve the short-walk equations without an initial map and optimize over the free integer coordinates.
+
+For targets with a min-max ordering, Rafiey et al.~\cite[Section 3]{rrs} use monotone chains, successive cost differences and a minimum cut. Our chains wrap around, with one coordinate per compatible image and periods on the right of~\eqref{eq:general-arc}. Periodic synchronization rounds to allowed times~\cite[Propositions 5 and 7]{trunk}, and periodic timetabling uses the full cycle rank~\cite{lr}. Bang et al.~\cite[Theorem 5]{bang} study odd cycles on surfaces.
+
+\section{Computational checks}\label{sec:tests}
+We checked each returned map against all lists and edges. The comparisons in Table~\ref{tab:tests} can share inputs. Appendix~\ref{sec:checks} gives the protocols.
+\begin{table}[htbp]\centering\small
+\caption{Feasibility checks against independent methods. All decisions agreed.}\label{tab:tests}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & Feasible & Infeasible & Total\\
+\midrule
+Three colors, height method & 6,885 & 3,115 & 10,000\\
+Three colors, enumeration & 752,478 & 274,892 & 1,027,370\\
+Three colors, CP-SAT & 4,541 & 5,539 & 10,080\\
+Fixed cycles $C_3$ through $C_9$, enumeration & 193,762 & 105,483 & 299,245\\
+Arbitrary pairs, enumeration & 16,340 & 23,457 & 39,797\\
+Binary cycle lengths, backtracking & 5,455 & 7,886 & 13,341\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\topic{Recognition and feasibility}
+We tested each shore of every labeled $5\times4$ graph independently. With edge weights $|B_x\cap B_z|$, a spanning tree on the bags has weight at most $\sum_y\max(0,\deg(y)-1)$. Equality holds precisely when the bags containing each nonisolated $y$ are connected. The maximum-weight tree test and our algorithm agreed on all $2\,097\,152$ graph--shore pairs.
+
+\topic{Recovery}
+On 40,000 pair instances we enumerated $3\,026\,994$ assignments to $Y$. Both constant tests agreed with enumeration for each of $480\,061$ saved feasible states. We recovered each subtree with both defaults. All $960\,122$ reconstructions were valid. At $1\,414$ shared-vertex reads, using the final bit instead of the cutoff value would have contradicted the parent.
+
+\topic{Costs}
+We enumerated $157\,112$ maps on $5\,288$ inputs. The independent flow solver matched feasibility and optimum for all $6\,606$ tested parity and period choices.
+
+\section{Conclusion and open questions}
+Bounded families of pairs per bag support linear-time propagation, whereas two triples per bag already yield NP-completeness. Which fixed targets beyond cycles admit linear-time list homomorphism on tree-convex inputs? For three colors, Rz\k{a}\.zewski~\cite[Question~1.2]{rz} asks whether polynomial time extends to every tame class, where the number of minimal separators is polynomially bounded.
+
+Can we achieve deterministic near-linear time in Corollary~\ref{cor:fast} on tree-convex graphs? Can the dependence on $\beta_k$ in Theorem~\ref{thm:cost} be single exponential?
+
+\section*{AI methodology}
+The authors initiated this research and asked whether the running time could be made linear. OpenAI Codex proposed the join-tree algorithm, its generalization to pairs and the sparse-list analysis. It assisted with proof development, counterexample searches, literature review, writing, Figures~\ref{fig:gate} and~\ref{fig:lift}, test code and the example separating products from implications. We used Google Gemini through Antigravity (model ID \texttt{gemini-4-carbon-low}) to draft and revise prose, and drew on feedback from Claude on prior work and the bit-length bound.
+
+\appendix
+
+\section{Finding the host tree}\label{sec:recognition}
+We give the details of the search used in Section~\ref{sec:tree} for a connected component on a fixed shore. One can use linear-time hypergraph acyclicity testing~\cite{ty,zb}. We include equal and contained bags. Repeatedly select an unchosen bag with the most previously seen elements. The first bag becomes the root. For any later bag, take as parent the most recently selected among the bags that first introduced one of its old elements. Check that each nonroot bag has an old element and that its parent contains every old element.
+
+To prove the test, suppose a witness exists. Maintain a witness in which the selected prefix is connected and has the chosen parent edges. Let $B$ be the next bag. The unselected branch containing $B$ meets the prefix across $UV$, with $U$ selected. Every old element of $B$ lies in $U\cap V$, which is exactly the set of old elements of $V$. Maximality gives equality. This intersection is nonempty by connectivity of the input. The first occurrences of these elements all lie on the root-to-$U$ path. The latest such node $P$ contains them all by connectivity along that path. Replacing $UV$ by $PB$ preserves connectivity for every element crossing the cut and leaves all other subtrees intact. Conversely, passing the checks makes all occurrences of each element connected to its first occurrence.
+
+Use integer buckets, increasing the scores of unselected incident bags when an element first appears. There are at most $m$ increments and at most $m$ upward steps of the maximum bucket index, so the downward steps also take linear time. Group children by parent. Mark the positions in each parent bag once, then scan each child bag once to check containment and store paired positions in the intersection. This avoids searching the same large parent bag for each child.
+
+\section{Integer periods on arbitrary graphs}\label{sec:periods}
+We prove Theorem~\ref{thm:cost}. First we compute the equations for short walks without enumerating all walks up to a binary length bound.
+
+\begin{lemma}\label{lem:bfs}
+A generating family for $\mathcal W_k(G)$ can be computed in polynomial time in the bit model.
+\end{lemma}
+\begin{proof}
+Form the parity double cover with vertices $(v,j)$, $j\in\{0,1\}$, joining $(u,j)$ to $(v,1-j)$ whenever $uv\in E(G)$. For each root $o$ take a breadth-first tree of its component, with tree paths $P_x$ from $o$ to $x$ and distances $\operatorname{dist}(x)$. For every edge $xy$ of that component with
+\[
+ \operatorname{dist}(x)+1+\operatorname{dist}(y)<\mu,
+\]
+project $P_x\,xy\,P_y^{-1}$ to $G$. This walk has even length since the cover is bipartite. Either orientation suffices, as reversal changes only the sign.
+
+Every defining walk of length $\ell$ lifts to a closed walk in the cover. Take its start as $o$. On its edge $xy$ at position $i$ counted from zero, $\operatorname{dist}(x)\le i$ and $\operatorname{dist}(y)\le\ell-i-1$. Thus the corresponding vector was included up to sign. Summing in traversal order cancels each tree path against its reverse. The remaining vector projects to the original signed vector, including multiplicities. There are $O(nm)$ walks of length $O(n)$ in the family. Comparing lengths with $\mu$ requires only polynomial bit complexity.
+\end{proof}
+
+\topic{A topological interpretation}
+For $j=\mu/2-1$, the parameter $\beta_k(G)$ is the first Betti number of Matsushita's complex $X_j(G)$~\cite[p.~328]{matsu}. Indeed, attach a two-cell to $G$ along each homomorphism $C_{2s}\to G$ for $2\le s\le j$, allowing repeated edges and vertices. Each cellular boundary counts signed traversals with multiplicity. Walks of length two contribute zero. Over $\Q$ we therefore have
+\[
+ \operatorname{im}\partial_2=\mathcal W_k(G),\qquad
+ \dim H_1(X_j(G);\Q)=\dim\ker\partial_1-\dim \mathcal W_k(G)=\beta_k(G).
+\]
+For $j=1$ no two-cells are attached. Lemma~\ref{lem:bfs} computes the required span without constructing the complex.
+
+\subsection{Encoding the periods}
+Work componentwise. Odd $k$ needs one branch. For even $k$, reject nonbipartite components and try both assignments of parities to the shores of each component. Since $C_4=K_{2,2}$, for $k=4$ simply choose each vertex's cheapest permitted image of the assigned parity, discarding a branch if any vertex has none.
+For $k\ne4$ fix a spanning tree. Let $p_v$ be the chosen parity for even $k$ and the depth parity for odd $k$. Given a homomorphism, choose a representative of its root image with the required parity. For odd $k$ adding $k$ can always change parity. Integrate the increments along the tree to obtain
+\[
+ h_v=p_v+2t_v,\qquad t_v\in\Z.
+\]
+For an oriented edge $e=uv$ the increment has the form
+\begin{equation}\label{eq:inc}
+ h_v-h_u+k w_e\in\{-1,1\},\qquad w_e\in\Z.
+\end{equation}
+Tree edges have $w_e=0$. On reversing an edge, negate $w_e$.
+
+\topic{Eliminating the short walks}
+Let $A$ be the matrix of the signed vectors in Lemma~\ref{lem:bfs} restricted to the nontree edges, called chords. Projection onto the chords is injective on the cycle space, since a circulation supported on a tree vanishes. Therefore $\operatorname{rank}A=\dim \mathcal W_k$ on this component. Summing~\eqref{eq:inc} on each generating walk gives $Aw=0$ by telescoping the heights and using zero increment sum.
+
+Let $\eta=\mu/k$. For odd $k$ let $\varepsilon_e\in\{0,1\}$ represent $1-p_v+p_u$ modulo two on each chord. For even $k$ put $\varepsilon=0$. When $k$ is odd,~\eqref{eq:inc} requires $w\equiv\varepsilon\pmod2$, and $A\varepsilon$ is even because the omitted tree terms vanish modulo two and the walks have even length. Thus
+\[
+ w=\varepsilon+\eta y,\qquad Ay=-A\varepsilon/\eta,\qquad y\in\Z^{\,m'-n'+1},
+\]
+where $m',n'$ count edges and vertices in this component. Integer normal form algorithms~\cite{kb} either find inconsistency or yield a particular solution $y^0$ and a basis $M$ of the integer kernel of $A$. In the latter case write
+\begin{equation}\label{eq:period}
+ w=w^0+\eta Mz,\qquad w^0=\varepsilon+\eta y^0,\qquad z\in\Z^{\,m'-n'+1-\operatorname{rank}A}.
+\end{equation}
+The number of coordinates of $z$ is precisely the component's $\beta_k$. Extend $w^0$ and the rows of $M$ by zero on the tree and by negation for reverse arcs.
+
+\topic{Difference inequalities}
+Put $\rho=\mu/2$. For both directions $e=uv$ of every edge impose
+\begin{equation}\label{eq:bound}
+ t_v-t_u\le c_e-\rho M_ez,\qquad c_e=(1-p_v+p_u-kw^0_e)/2.
+\end{equation}
+The constants $c_e$ are integral by the parity choices. For integral $t,z$, the two directions enforce an increment of absolute value at most one. It is odd, so~\eqref{eq:inc} holds. The remaining requirement is
+\[
+ t_v\bmod\rho\in R_v=\{0\le r<\rho:r\in\Z,\ (p_v+2r)\bmod k\in L(v)\}.
+\]
+Each compatible label gives a unique residue by solving a linear congruence. Discard the current branch if some $R_v$ is empty.
+
+\topic{Example}
+Let $G=C_3$ and $k=5$. Twice around the triangle gives an even walk of length six, below $\mu=10$. It spans the rational cycle space, so $\beta_5=0$. Its equation is $2w=0$ on the sole chord, yet the chord requires odd $w$. The integral system correctly rejects the instance. A rank computation alone would miss this obstruction.
+
+\subsection{Explicit lists and minimum costs}\label{sec:cost}
+The three-color system extends to $C_k$ using only listed images. Keep the chain~\eqref{eq:chain} and the incidence map~\eqref{eq:y} on the sorted residues of $R_v$. For each directed edge $e=uv$ and $r\in R_u$, put
+\[
+ \pi_v(r+c_e)=\max\{j\in\Z:j\le r+c_e,\ j\bmod\rho\in R_v\}=\rho q+r',\quad r'\in R_v.
+\]
+The predecessor may fall in the preceding period. Replace~\eqref{eq:arc} and~\eqref{eq:min} by
+\begin{align}
+ x_{v,r'}-x_{u,r}&\le q-M_ez,\label{eq:general-arc}\\
+ t_v&=\min_{r\in R_v}(r+\rho x_{v,r}).\label{eq:general-min}
+\end{align}
+Minimize
+\begin{equation}\label{eq:cost}
+ \sum_{v}\sum_{i=1}^{|R_v|} d_v((p_v+2r_i)\bmod k)\,\lambda_{v,i}.
+\end{equation}
+
+\begin{lemma}\label{lem:cost}
+For integral $z$, the continuous system~\eqref{eq:chain},~\eqref{eq:general-arc} with objective~\eqref{eq:cost} has the same feasibility and optimum as the list problem with these periods.
+\end{lemma}
+\begin{proof}
+The only change to Theorem~\ref{thm:network} is a translation by whole periods. For admissible $t$ put $x_{v,r}=\lceil(t_v-r)/\rho\rceil$. By~\eqref{eq:bound},
+\[
+ t_v\le r+c_e+\rho(x_{u,r}-M_ez).
+\]
+For every integer $j$, $\pi_v(b+\rho j)=\pi_v(b)+\rho j$ because translation by $\rho j$ preserves the permitted set and its order. Since $t_v$ itself is permitted, the largest allowed integer below or equal to this upper bound is still at least $t_v$. It is $r'+\rho(q+x_{u,r}-M_ez)$, giving~\eqref{eq:general-arc}.
+
+Conversely, for integral $x$ choose a minimizing $r$ at $u$ in~\eqref{eq:general-min}. Then
+\[
+ t_v\le r'+\rho x_{v,r'}\le r'+\rho q+\rho x_{u,r}-\rho M_ez\le t_u+c_e-\rho M_ez.
+\]
+Thus~\eqref{eq:bound} holds. The residues span less than $\rho$, so the unit drop still selects the minimizing image. For real $x$, the common shift of Theorem~\ref{thm:network} works since $q-M_ez$ is integral. Testing zero and every breakpoint $1-\{x_{v,r}\}<1$ finds a rounding of no greater cost, where braces denote fractional part.
+\end{proof}
+
+\begin{lemma}[Bit length of the periods]\label{lem:bits}
+In a component on $n'$ vertices let $Q_*$ be the maximum of zero and the absolute predecessor quotients in~\eqref{eq:general-arc}. A common translation gives $\|x\|_\infty\le n'$ for any feasible solution. For $\delta=\dim z>0$ and $H=\max_{ij}|M_{ij}|$,
+\[
+ \|z\|_\infty\le \delta!\,H^{\delta-1}(Q_*+n'-1).
+\]
+\end{lemma}
+\begin{proof}
+Set $s_v=\min_r x_{v,r}$ and shift all coordinates so the root minimum is zero. Applying~\eqref{eq:general-arc} at a minimizing state of $u$ gives $s_v-s_u\le q_e-M_ez$ for $e=uv$. On tree edges $M_e=0$ and $c_e\in\{0,1\}$, so $|q_e|\le1$ in both directions. Thus $|s_u-s_v|\le\operatorname{dist}_T(u,v)\le n'-1$, and~\eqref{eq:chain} gives the bound on $x$.
+
+On each chord the reverse row is $-M_e$. The two inequalities give $s_u-s_v-q_{\bar e}\le M_ez\le s_u-s_v+q_e$, hence $\|Mz\|_\infty\le Q_*+n'-1$. If $\delta=0$ we are done. Otherwise choose $\delta$ independent rows of $M$. Their determinant is a nonzero integer. In Cramer's rule each numerator has at most $\delta!$ terms with one factor bounded by $Q_*+n'-1$ and $\delta-1$ factors bounded by $H$. Each integer coordinate thus needs $O(\delta\log(2\delta)+\delta\log H+\log(Q_*+n'))$ bits.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cost}]
+Lemmas~\ref{lem:bfs} and~\ref{lem:cost} give the reduction. Normal forms and the quotients $q=(r+c_e-r')/\rho$ have polynomial bit length. Lemma~\ref{lem:bits} supplies explicit lower and upper bounds on all variables. Processing the sorted residues produces $\sum_v\deg(v)|R_v|$ arc inequalities. Thus each model has bit length $\mathcal L=N^{O(1)}$ and only $\delta\le\beta_k(G)$ integer variables.
+
+Mixed-integer feasibility takes $2^{O(\delta\log(\delta+2))}\mathcal L^{O(1)}$ time~\cite[Section~5]{lenstra},~\cite[p.~434]{kannan} (see also~\cite[Theorem~1]{bredereck}). To see that feasibility suffices, clear costs by the product of their denominators. By Lemma~\ref{lem:cost} any feasible model has an integral optimal value after scaling. Binary search between the sums of the list minima and maxima uses polynomially many bits and calls. Fix the bounded integer coordinates by binary search at this optimum, solve the remaining linear program and apply the common rounding shift. For $\delta=0$ linear programming alone suffices. Take the cheapest feasible branch per component.
+\end{proof}
+
+\begin{corollary}\label{cor:surface}
+Let a connected graph have a cellular embedding in a connected closed surface of Euler genus $\gamma$. If all but $\omega$ facial boundary walks have even length less than $\operatorname{lcm}(2,k)$, then
+$\beta_k(G)\le\gamma+\max\{0,\omega-1\}$.
+\end{corollary}
+\begin{proof}
+In a relation among the $n_F$ signed face boundaries, coefficients across an edge separating two faces agree up to sign. By dual connectivity one coefficient determines all others, even on a nonorientable surface. Hence any proper subset is independent. At least $n_F-\max(1,\omega)$ independent boundaries lie in $\mathcal W_k(G)$. Now use $m-n+1=n_F-1+\gamma$.
+
+\end{proof}
+
+\section{Heights, certificates and shortest paths}\label{sec:lifts}
+For a bipartite graph fix parities $p_v$ as in Section~\ref{sec:zero}. A height yields a proper list three-coloring even without any promise. The converse holds under the spanning hypothesis of Lemma~\ref{lem:height}. We first give a test for heights alone.
+
+\topic{A directed graph of lower bounds}
+An empty list certifies infeasibility immediately. Otherwise put
+\[
+ A_v=\{a\in\{0,\dots,5\}: a\equiv p_v\pmod 2,\ a\bmod 3\in L(v)\}.
+\]
+Each allowed color occurs exactly once in $A_v$. Use states $(v,a)$ for $a\in A_v$. For both directions $uv$ of each edge, and every $a\in A_u$, put
+\[
+ b=\min\{j\in\Z:j\ge a-1,\ j\bmod6\in A_v\}.
+\]
+Add the arc $(u,a)\to(v,b\bmod6)$ of weight $b-a\in\{-1,1,3\}$. If $h_u\ge a+6j$ then $h_v\ge b+6j$. Thus a path propagates a lower bound by adding its arc weights.
+
+\begin{lemma}\label{lem:cycle}
+For any bipartite input with nonempty lists, a height exists exactly when the state graph has no directed cycle of positive weight.
+\end{lemma}
+\begin{proof}
+If a positive cycle starts at $(u,a)$, choose $a+6j\le h_u$ for a putative height. Iterating the cycle forces arbitrarily large lower bounds at $u$, a contradiction.
+
+Otherwise initialize each state $(v,a)$ with value $a$. Let $\Delta(v,a)$ be the maximum over paths ending there of the initial value at the start plus the path weight. The empty path is allowed. Removing cycles never decreases the value, so the maximum exists and can be attained on a simple path.
+Every path value at $(v,a)$ is congruent to $a$ modulo six. Define $h_v=\max_{a\in A_v}\Delta(v,a)$. Extending a maximizing path at $u$ by the arc toward $v$ gives $h_v\ge h_u-1$. Reversing the roles yields $|h_u-h_v|\le1$. The endpoint parities differ, giving equality.
+\end{proof}
+
+\topic{Why the two arc constructions agree after reflection}
+For $a=p_u+2r$ write $b^+=p_v+2\pi_v(r+c_e)$ and $H_{u,r}=a+6x_{u,r}$. The predecessor $b^+$ is the greatest permitted height at $v$ at most $a+1$. Then~\eqref{eq:arc} reads
+\[
+ H_{v,r'}\le H_{u,r}+b^+-a.
+\]
+Replace each integer height $h$ by $-h$ and each list $L$ by $-L\bmod3$, preserving parity. The least permitted reflected height at least $-a-1$ is $-b^+$. Thus negating this inequality gives exactly the successor arc above after relabeling states. On the original lists the two arcs can differ. With $a=0$, $p_v=1$ and $L(v)=\{1,2\}$ the predecessor is $1$ while the successor is $-1$.
+
+\topic{Running time}
+Negate arc weights and add a source with arcs of weight $-a$ to $(v,a)$. There are at most $3n+1$ nodes and $6m+3n$ arcs, no parallel arcs, and all nodes are reachable. Every weight lies in $[-5,5]$. A negative cycle gives a positive cycle before negation. Otherwise distances equal $-\Delta(v,a)$. Bellman--Ford takes $O(n(n+m))$ time and linear space. Goldberg's deterministic scaling algorithm~\cite[Theorem~6.3]{goldberg} gives $O((n+m)\sqrt n)$ time for these bounded integer weights. Deterministic near-linear time follows from~\cite{hjs}. In particular, Duong~\cite[Theorem~1.1]{duong} with $W=5$ gives $O((m+n\log\log n)\log^3 n)$ for $n\ge4$.
+
+\begin{remark}[What a positive cycle certifies]\label{rem:positive}
+A simple positive state cycle projects to a closed walk of length at most $\sum_v |L(v)|$. Every compatible coloring of this walk has positive winding. Indeed, start at state $(u,a)$ and choose the representative of the starting color in $\{a,a+2,a+4\}$. Lift along the walk by the coloring increments. The lower bound at the end is at least $a+6$ since the state cycle has positive weight divisible by six. The final height therefore exceeds the initial one. Under Lemma~\ref{lem:height} this is impossible. Thus a positive cycle certifies infeasibility under the promise. Figure~\ref{fig:lift} shows why the promise matters.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\foreach \i in {0,...,5}{
+ \pgfmathtruncatemacro{\col}{mod(\i,3)}
+ \node[draw,circle,inner sep=2pt] (v\i) at ({150-60*\i}:1.22) {\col};
+}
+\foreach \i in {0,...,5}{
+ \pgfmathtruncatemacro{\j}{mod(\i+1,6)}
+ \draw[->,>=stealth] (v\i)--(v\j) node[midway,fill=white,inner sep=.5pt,font=\scriptsize] {$+1$};
+}
+\begin{scope}[shift={(2.45,-1.15)},x=1cm,y=.39cm]
+\foreach \i in {0,...,6}{
+ \node[circle,draw,fill=white,inner sep=2pt] (h\i) at (\i,\i) {\i};
+}
+\foreach \i in {0,...,5}{
+ \pgfmathtruncatemacro{\j}{\i+1}
+ \draw[->,>=stealth] (h\i)--(h\j);
+}
+\draw[densely dashed] (h0.south)--(0,-.9)--(6,-.9)--(h6.south);
+\node[fill=white] at (3,-.9){same vertex};
+\end{scope}
+\end{tikzpicture}
+\caption{A six-cycle with singleton lists (left) and its lifted heights (right), following~\cite[Section~3]{cvj}. Each step gains one. The coloring is legal but the final height differs from the initial height by six.}\label{fig:lift}
+\end{figure}
+
+\topic{Beyond chordal bipartite graphs}
+A connected bipartite graph is \emph{3-mixing} if its proper three-colorings are connected by single-vertex recolorings, ignoring lists. This is equivalent to zero winding on every cycle in every three-coloring~\cite[Theorem 3.1(i)--(ii)]{cvj}, so the height test also solves list three-coloring on graphs promised to have 3-mixing components. Recognizing 3-mixing on connected bipartite graphs is coNP-complete~\cite[Theorem~1.1]{cvj}.
+
+\topic{Other routes to polynomial time}
+For any bipartite component with zero winding and $k\ne4$, try each listed image $a$ of a root. Set its height to zero. A spanning tree puts every height in $[1-n,n-1]$. At height $h$ require the parity of the distance from the root and a listed color $a+h\bmod k$. Use a reflexive path on this interval. Opposite parities on edges force differences of exactly one. The product construction of Gutin et al.~\cite[Section 2, p.~905]{gutin} allows the target as input. Shift costs to be nonnegative, clear denominators and penalize forbidden heights above the sum of the largest allowed costs. This gives a polynomial method even for binary $k$.
+
+For three-color feasibility on tree-convex graphs, replace each two-color list by a full list and attach a leaf precolored with the excluded color~\cite[Corollary 5]{feder}. This preserves chordal bipartiteness and also tree convexity. For a new leaf on the host shore, attach it in the tree to any old neighbor of its graph neighbor, handling isolated vertices separately. In each component with precolored set $S\ne\varnothing$, parity and color prescribe residues modulo six on $S$. Apply Bang et al.~\cite[Lemma 33]{bang} to all terminal distances, shifting residues to normalize one terminal to zero. Undo the shift and put $h_v=\min_{s\in S}(h_s+\operatorname{dist}(s,v))$. The distance bounds preserve terminal values, and parity forces adjacent values to differ by one. Components without terminals are two-colorable.
+
+One can also impose $|h_u-h_v|\le1$ and a congruence modulo six at each terminal or modulo two elsewhere. Subtract each prescribed residue from its variable. The resulting strided difference bounds have moduli dividing six, so Pitchanathan et al.~\cite[Section 3.3]{sdbm} give $O(n(n+m))$ time. Our reduction uses the original lists and edges, with at most $3n+1$ vertices and $6m+3n$ arcs including the source.
+
+\section{Sparse lists and the boundary at triples}\label{sec:sparse}
+
+\begin{corollary}\label{cor:binary}
+Let $k\ge3$ be given in binary. Write $\ell_v=|L(v)|$ and let $D_{\rm bit}$ count the bits in $k$ and the explicitly listed residues, with at least one bit per entry. On tree-convex inputs we can decide list homomorphism to $C_k$ and recover a map in deterministic time and space
+\[
+ O\!\left(n+m+D_{\rm bit}+\sum_{xy\in E}\min\{\ell_x,\ell_y\}\right).
+\]
+In particular this is linear in $n+m+D_{\rm bit}$ if either shore has bounded list size or the input graph has bounded arboricity.
+\end{corollary}
+
+\begin{proof}
+\emph{Names.} On the $Y$ lists and the endpoints of each option, rename $e$ by $e+1\bmod k$. Each pair becomes $\{c,c+2\bmod k\}$, so even $c=0$ has short names. Writing $k-1$ at every occurrence of zero could exceed $D_{\rm bit}$. Compare lengths before digits for wraparound, then intern the names in a binary trie. This takes $O(D_{\rm bit})$ time and space, charging one operation per digit and per index access. Output labels may reference original entries.
+
+\emph{Preprocessing.} Sort each pair by the global color indices before grouping, so reversed pairs for $C_4$ coincide. Bucket pairs by first endpoint in bag order. A table keyed by second endpoint and stamped by first gives dense pair indices. Store the last bag seen per pair to discard duplicates. Allocate these tables once. Before creating bits for $B_x\ne\varnothing$, check all pairs against one shortest neighbor list. Group these tests by neighbor and mark each list once. A color occurs in at most two distinct cycle pairs, so the number $a_x$ of surviving options satisfies
+\[
+ a_x\le\min\{\ell_x,2\min_{y\in B_x}\ell_y\},\qquad
+ \sum_x a_x|B_x|\le2\sum_{xy\in E}\min\{\ell_x,\ell_y\}.
+\]
+This covers bag bits, list checks and the separator scans for constant tests.
+
+\emph{High branching.} A bag can have many more children than elements. At each child $z$, scan only the surviving parent options. For each, look up the matching pair and both constant witnesses before reading $S_z$. If all three lookups fail, drop the option in constant time. Compact the surviving options in place during the scan. Each discarded option pays for one failure. At most $a_z$ matching pairs and $2a_z$ witnessed colors can give successful trials. Each color occurs in at most two parent pairs, so at most $5a_z$ gates are built, of total size $O(a_z|S_z|)$. Charge them to $a_z|B_z|$. Reindexing the child for recovery takes $O(a_z)$ time.
+
+For bounded arboricity orient each forest of a partition towards its roots. Bound each minimum by the tail's list size. Each vertex pays at most once per forest.
+\end{proof}
+
+On $K_{t,t}$ with lists $\{0,\ldots,t-1\}$ on both shores, $t\ge2$ and $k>2t+2$, each bag retains $t$ pairs, giving $t^3$ bag bits. Can one achieve linear time in the input size for binary cycles with unrestricted lists?
+
+\topic{A caterpillar for triples}
+In the graph $J'_I$ of Huang et al.~\cite[pp.~5--7 of the preprint]{hjp}, the shore of $b$- and $c$-vertices has lists $\{3,4\}$ and $\{1,2\}$, respectively. The other shore consists of variables and $a$-vertices, with lists of size at most three. Each clause gives two paths $a,b,a,b,a$. Each variable sees every $b$, and each $a$ is linked to its variable through a private subdivision vertex $c$. Put all $b$-vertices on a spine with the two from each path consecutive. Hang each $c$ from any $b$ adjacent to its $a$. The bags containing an $a$ give one spine vertex or two consecutive ones together with the attached leaf. Those containing a variable give the whole spine and its corresponding leaves. This proves the join-tree property. At each bag replace its two listed colors $i$ by the two triples $\{1,2,3,4\}\setminus\{i\}$. A choice of triples and a compatible coloring of the opposite shore correspond bijectively to a list four-coloring of $J'_I$.
+
+\section{Details of the computational checks}\label{sec:checks}
+\topic{Inputs for Table~\ref{tab:tests}}
+For the height test we used ten graph--list families, including ladders and nested neighborhoods. Each family had ten size settings with 100 distinct labeled inputs per setting. We checked each rejection by a positive cycle. The CP-SAT model used list domains and edge disequalities on 40--152 vertices.
+
+We searched for host trees on both shores of every labeled $3\times3$ and $4\times4$ graph. On $3+3$ vertices we tested 1,307 canonical nonempty list profiles on each of the 506 graphs admitting a host tree. Varying the graph labeling covers all instances up to color and within-shore permutations. On $4+4$ vertices we sampled two profiles for each of the 59,752 graphs admitting a host tree. All 59,752 had full four-cycle span, including 1,920 with an induced six-cycle. These two sizes account for 780,846 comparisons. The other 246,524 cover smaller graphs, six-cycles with an added center, disjoint unions of two such graphs and random host trees. We counted the 5,790 rejections for lack of a host tree separately. The general solver recognized the same $3+3$ and $4+4$ graphs and matched enumeration on one further profile each.
+
+For each $k=3,\ldots,9$ we tested all $16\cdot 7^4$ inputs on $2+2$ vertices with nonempty lists drawn from $\{0,1,2\}$, 4,000 random host graphs and targeted cases. For $C_4$ the program uses parity, which also handles the bare six-cycle. The general pair solver merges equal options. Its tests comprise 14 targeted, 27,783 two-bag and 12,000 random inputs. The last row covers $k=3,\ldots,10$, $2^{127}-1$, $2^{256}$ and $2^{1024}+1$, including wraparound and disconnected graphs.
+
+\topic{The lower bound construction}
+For Proposition~\ref{prop:lower} we generated all 81 constructions with $1\le a,b\le9$. Each was feasible. Each of the 2,835 proposed single-record changes preserved chordal bipartiteness and a proper precoloring and precluded extension.
+
+\topic{Saved states and work}
+The recovery experiment used seed 75128011, two to eleven bags, two to six variables on $Y$ and three to five colors. We generated paths, stars and branching trees, varied list and option order, and included repeated pairs and singleton options. Enumeration gave 32,124 feasible and 7,876 infeasible instances, agreeing with the solver throughout. For each completed bag we compared its surviving pairs with those supported by assignments to its subtree. To test the cutoff, we also recorded each shared bit whose final value would disagree with the parent in the correct reconstruction. On a separate seven-vertex instance with a unique solution among 16 assignments, a failed root choice forced a bit in a feasible child. Both input orders recovered the solution at the child cutoff. Using the final bit instead produced a monochromatic edge.
+
+The implementation interns arbitrary integer labels in a radix trie, charging for the digits of each label. The dense word model of Theorem~\ref{thm:pairs} uses the color indices directly. We counted operations on 38 test cases covering branching, filtering, dense lists and wraparound. In a separate star with $32\,768$ root options and $32\,767$ single-option children, all sharing one vertex, the solver tested $98\,300$ option--child combinations out of $1\,073\,709\,056$ possible pairs.
+
+\topic{Periods and costs}
+For each of the 1,920 graphs with an induced six-cycle we checked one cost profile per $k=3,\ldots,10$ using heights or parity. We tested the period model on 1,466 instances and the flow reduction and recovery by successive shortest augmentations on 20,358 three-color and 4,112 other instances. All matched enumeration. The reflection of Appendix~\ref{sec:lifts} held for all 168 choices of source parity, two nonempty lists and an allowed source residue.
+
+The independent cost experiment used seed \texttt{0xB17FE}. We generated 7,216 instances on up to twelve vertices, including graphs containing a prescribed spanning path, cycles and random connected graphs. Costs were rational and $k$ ranged from three to $2^{1024}+1$. An even target immediately excluded 1,928 nonbipartite inputs. For the remaining 5,288 we enumerated listed maps, grouped them by parity and period coordinates, and retained the minimum cost in each group. For each consistent period system we tested all realized vectors and the zero vector. In positive dimension $\delta$ we also sampled a vector from $[-3,3]^\delta\cap\Z^\delta$ and incremented one coordinate of a realized vector (or of zero if none existed). We tested each distinct vector once. We used integer column elimination and the OR-Tools minimum-cost flow solver. This yielded 3,465 feasible networks, 1,078 with nonzero periods. For each feasible network we checked the recovered map and its cost. To test common rounding we mixed a feasible potential and an optimal one in proportions $3/7$ and $4/7$. Averaging over shifts $j/7$ for $0\le j<7$ reproduced the mixed color coordinates exactly.
+
+A separate test on bouquets of triangles varied the integer kernel basis by unimodular transformations. It produced valid coordinates up to 5,889 bits long. All 15 prescribed solutions were recovered and all 165 single-coordinate perturbations were rejected.
+
+\begingroup\small\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{sen} B. Baklan \c Sen, T. Erlebach and \"O. Ya\c sar. List 3-coloring on comb-convex and caterpillar-convex bipartite graphs. \emph{J. Comb. Optim.} 51(5) (2026), article 47. \doi{10.1007/s10878-026-01424-5}.
+\bibitem{senv} B. Baklan \c Sen, \"O. Ya\c sar Diner and T. Erlebach. List 3-Coloring on Comb-Convex and Caterpillar-Convex Bipartite Graphs. Preprint, \href{https://arxiv.org/abs/2305.10108v2}{arXiv:2305.10108v2} (2023).
+\bibitem{bang} C. Bang, Z. Dvo\v r\'ak, E. Heath and B. Lidick\'y. Embedded graph 3-coloring and flows. \href{https://arxiv.org/abs/2303.05583}{arXiv:2303.05583} (2023).
+\bibitem{wads} F. Bonomo-Braberman, N. Brettell, A. Munaro and D. Paulusma. Solving problems on generalized convex graphs via mim-width. \emph{WADS}, LNCS 12808 (2021), 200--214. \href{https://doi.org/10.1007/978-3-030-83508-8_15}{\nolinkurl{10.1007/978-3-030-83508-8_15}}.
+\bibitem{bonomo} F. Bonomo-Braberman, N. Brettell, A. Munaro and D. Paulusma. Solving problems on generalized convex graphs via mim-width. \emph{J. Comput. System Sci.} 140 (2024), 103493. \doi{10.1016/j.jcss.2023.103493}. \href{https://arxiv.org/abs/2008.09004}{Preprint}.
+\bibitem{bredereck} R. Bredereck, P. Faliszewski, R. Niedermeier, P. Skowron and N. Talmon. Mixed integer programming with convex/concave constraints: Fixed-parameter tractability and applications to multicovering and voting. \emph{Theor. Comput. Sci.} 814 (2020), 86--105. \doi{10.1016/j.tcs.2020.01.017}.
+\bibitem{cvj} L. Cereceda, J. van den Heuvel and M. Johnson. Mixing 3-colourings in bipartite graphs. \emph{European J. Combin.} 30 (2009), 1593--1606. \doi{10.1016/j.ejc.2009.03.011}.
+\bibitem{davies} J. Davies. Parameterised complexity of graph homomorphism to odd cycles. Preprint, \href{https://hexagonmath.org/2611.00633v1}{Hexagon 2611.00633v1} (2026).
+\bibitem{diaz} J. D\'iaz, \"O. Y. Diner, M. Serna and O. Serra. On list $k$-coloring convex bipartite graphs. In \emph{Graphs and Combinatorial Optimization: from Theory to Applications}, AIRO Springer Series (2021), 15--26. \href{https://doi.org/10.1007/978-3-030-63072-0_2}{\texttt{10.1007/978-3-030-63072-0\_2}}. \href{https://arxiv.org/abs/2002.02729}{Preprint}.
+\bibitem{duong} K. Duong. Size-sensitive padded decompositions for faster deterministic negative-weight shortest paths. \href{https://arxiv.org/abs/2609.05590}{arXiv:2609.05590} (2026).
+\bibitem{em} K. Enami and T. Matsushita. Higher-dimensional generalization of Youngs' theorem and circular colorings. \emph{J. Combin. Theory Ser. B} 180 (2026), 62--83. \doi{10.1016/j.jctb.2026.06.002}. \href{https://arxiv.org/abs/2505.23562}{Preprint}.
+\bibitem{epp} D. Eppstein. \href{https://11011110.github.io/blog/2019/11/25/reconfiguring-3-colorings.html}{Reconfiguring 3-colorings}. \emph{11011110}, 25 November 2019.
+\bibitem{feder} T. Feder, P. Hell and J. Huang. Extension problems with degree bounds. \emph{Discrete Appl. Math.} 157 (2009), 1592--1599. \doi{10.1016/j.dam.2008.04.006}.
+\bibitem{fujii} S. Fujii, Y. Iwamasa, K. Kimura, Y. Nozaki and A. Suzuki. Homotopy types of Hom complexes of graph homomorphisms whose codomains are cycles. \emph{J. Appl. Comput. Topol.} 9 (2025), article 21. \doi{10.1007/s41468-025-00219-7}. \href{https://arxiv.org/abs/2408.04802}{Preprint}.
+\bibitem{ggy} A. Galanis, L. A. Goldberg and K. Yang. Approximating partition functions of bounded-degree Boolean counting constraint satisfaction problems. \href{https://arxiv.org/abs/1610.04055}{arXiv:1610.04055} (2016).
+\bibitem{goldberg} A. V. Goldberg. Scaling algorithms for the shortest paths problem. \emph{SIAM J. Comput.} 24 (1995), 494--504. \doi{10.1137/S0097539792231179}.
+\bibitem{gutin} G. Gutin, P. Hell, A. Rafiey and A. Yeo. A dichotomy for minimum cost graph homomorphisms. \emph{European J. Combin.} 29 (2008), 900--911. \doi{10.1016/j.ejc.2007.11.012}.
+\bibitem{has} Z. Habbas, K. Amroun and D. Singer. Generalized hypertree decomposition for solving non binary CSP with compressed table constraints. \emph{RAIRO Oper. Res.} 50 (2016), 241--267. \doi{10.1051/ro/2015017}.
+\bibitem{hjs} B. Haeupler, Y. Jiang and T. Saranurak. Deterministic negative-weight shortest paths in nearly linear time via path covers. \emph{STOC} (2026), 198--209. \doi{10.1145/3798129.3800740}.
+\bibitem{hjp} S. Huang, M. Johnson and D. Paulusma. Narrowing the complexity gap for colouring $(C_s,P_t)$-free graphs. \emph{Comput. J.} 58 (2015), 3074--3088. \doi{10.1093/comjnl/bxv039}. \href{https://arxiv.org/abs/1407.1480v1}{Preprint} (2014).
+\bibitem{kannan} R. Kannan. Minkowski's convex body theorem and integer programming. \emph{Math. Oper. Res.} 12 (1987), 415--440. \doi{10.1287/moor.12.3.415}.
+\bibitem{kb} R. Kannan and A. Bachem. Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix. \emph{SIAM J. Comput.} 8 (1979), 499--507. \doi{10.1137/0208040}.
+\bibitem{klein} A. J. Klein. \href{https://math.mit.edu/research/highschool/primes/materials/2012/Klein.pdf}{On rank functions of graphs}. MIT PRIMES report (2013).
+\bibitem{ks} M. Krebs and M. Sankar. Abelian groups without 3-chromatic Cayley graphs. \emph{J. Combin. Theory Ser. B} 179 (2026), 205--218. \doi{10.1016/j.jctb.2026.03.004}.
+\bibitem{lenstra} H. W. Lenstra, Jr. Integer programming with a fixed number of variables. \emph{Math. Oper. Res.} 8 (1983), 538--548. \doi{10.1287/moor.8.4.538}.
+\bibitem{lr} N. Lindner and J. Reisch. An analysis of the parameterized complexity of periodic timetabling. \emph{J. Scheduling} 25 (2022), 157--176. \doi{10.1007/s10951-021-00719-1}.
+\bibitem{matsu} T. Matsushita. \href{https://www.ms.u-tokyo.ac.jp/journal/jms240302.pdf}{Fundamental groups of neighborhood complexes}. \emph{J. Math. Sci. Univ. Tokyo} 24 (2017), 321--353.
+\bibitem{orlin} J. B. Orlin. A faster strongly polynomial minimum cost flow algorithm. \emph{Oper. Res.} 41 (1993), 338--350. \doi{10.1287/opre.41.2.338}.
+\bibitem{sdbm} A. Pitchanathan, A. Cohen, O. Zinenko and T. Grosser. Strided difference bound matrices. \emph{CAV} (2024), 279--302. \href{https://arxiv.org/abs/2405.11244}{arXiv:2405.11244}.
+\bibitem{rrs} A. Rafiey, A. Rafiey and T. Santos. Toward a dichotomy for approximation of $H$-coloring. \emph{ICALP} (2019), article 91. \doi{10.4230/LIPIcs.ICALP.2019.91}. \href{https://arxiv.org/abs/1902.02201}{Preprint}.
+\bibitem{rz} P. Rz\k{a}\.zewski. List 3-Coloring in tame classes of graphs in quasipolynomial time. \href{https://arxiv.org/abs/2610.41620}{arXiv:2610.41620} (2026).
+\bibitem{ty} R. E. Tarjan and M. Yannakakis. Simple linear-time algorithms to test chordality of graphs, test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs. \emph{SIAM J. Comput.} 13 (1984), 566--579. \doi{10.1137/0213035}.
+\bibitem{trunk} J. Trunk, B. Cottenceau, L. Hardouin and J. Raisch. Model decomposition of timed event graphs under periodic partial synchronization: application to output reference control. \emph{Discrete Event Dyn. Syst.} 30 (2020), 605--634. \doi{10.1007/s10626-020-00316-y}.
+\bibitem{vdb} J. van den Brand, L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg, S. Sachdeva and A. Sidford. A deterministic almost-linear time algorithm for minimum-cost flow. \emph{FOCS} (2023), 503--514. \doi{10.1109/FOCS57990.2023.00037}.
+\bibitem{zhang} Y. Zhang. \href{https://dspace.mit.edu/entities/publication/4d06c0d1-54fa-4aaa-9f49-673f758aeba6}{The combinatorics of Adinkras}. Ph.D. thesis, Massachusetts Institute of Technology (2013).
+\bibitem{zb} Y. Zhang and F. S. Bao. A survey of tree convex sets test. \href{https://arxiv.org/abs/0906.0205}{arXiv:0906.0205} (2009).
+\end{thebibliography}
+\endgroup
+\end{document}

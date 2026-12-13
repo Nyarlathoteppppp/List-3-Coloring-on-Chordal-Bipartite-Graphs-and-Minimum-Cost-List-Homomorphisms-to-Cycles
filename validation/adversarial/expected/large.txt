@@ -1,0 +1,16 @@
+triangles 2 coefficient_bits 13 max_z_bits 13
+triangles 2 coefficient_bits 65 max_z_bits 65
+triangles 2 coefficient_bits 257 max_z_bits 257
+triangles 5 coefficient_bits 13 max_z_bits 49
+triangles 5 coefficient_bits 65 max_z_bits 257
+triangles 5 coefficient_bits 257 max_z_bits 1025
+triangles 8 coefficient_bits 13 max_z_bits 85
+triangles 8 coefficient_bits 65 max_z_bits 449
+triangles 8 coefficient_bits 257 max_z_bits 1793
+triangles 16 coefficient_bits 13 max_z_bits 181
+triangles 16 coefficient_bits 65 max_z_bits 961
+triangles 16 coefficient_bits 257 max_z_bits 3841
+triangles 24 coefficient_bits 13 max_z_bits 277
+triangles 24 coefficient_bits 65 max_z_bits 1473
+triangles 24 coefficient_bits 257 max_z_bits 5889
+[('fractional_nonconstant', 0), ('infeasible_sssp', 165), ('max_z_bits', 5889), ('negative_optimal_flows', 0), ('negative_supply_flows', 0), ('nonzero_period_flows', 15), ('saturated', 12), ('solved_flows', 15), ('zero_supply_flows', 15)]

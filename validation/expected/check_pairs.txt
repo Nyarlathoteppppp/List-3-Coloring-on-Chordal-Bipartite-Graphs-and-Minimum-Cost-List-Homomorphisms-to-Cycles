@@ -1,0 +1,4 @@
+special: feasible=9 infeasible=5 total=14
+two_bags: feasible=11449 infeasible=16334 total=27783
+random_cases: feasible=4882 infeasible=7118 total=12000
+PASS feasible=16340 infeasible=23457 total=39797

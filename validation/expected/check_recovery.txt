@@ -1,0 +1,2 @@
+default=0 candidates=16 solutions=1 failed_root_tick=3 x1/y3_pin=unset->1 cutoff=2 recovered=[1, 2, 1, 0, 2, 2, 0] final_pins_conflict=x2=y3=1
+default=1 candidates=16 solutions=1 failed_root_tick=3 x1/y0_pin=unset->0 cutoff=2 recovered=[1, 2, 1, 0, 0, 2, 2] final_pins_conflict=x2=y0=1

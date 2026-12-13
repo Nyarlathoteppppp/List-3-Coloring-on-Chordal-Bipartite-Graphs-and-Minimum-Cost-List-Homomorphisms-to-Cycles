@@ -1,0 +1,2 @@
+pu=0 pv=1 Lu=(0,) Lv=(1, 2) a=0 upper=1, direct lower=-1, reflected lower=-1
+168 reflected arcs OK, direct: 48 target mismatches, 72 arc mismatches

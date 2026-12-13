@@ -1,0 +1,1 @@
+81 feasible seed graphs, 2835 one-record flips all infeasible, all simple chordal bipartite and independently precolored
